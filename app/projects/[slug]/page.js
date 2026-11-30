@@ -1,34 +1,35 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
-import projectsDataJson from "public/data/projects/projects.json";
 import GitHubIcon from "public/data/icons/github.svg";
 import WebIcon from "public/data/icons/web.svg";
+import NotionBlocks from "@/components/notion/notion-blocks";
+import { getProject, getProjects } from "@/lib/notion/content";
 
-export const dynamicParams = false;
+// Projects added in Notion after the build render on their first visit, waiting for the data
+export const instant = false;
 
 export async function generateStaticParams() {
-  return projectsDataJson.map((project) => ({
-    slug: project.slug,
-  }));
+  return (await getProjects()).map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
+  const project = await getProject(slug);
+  if (!project) return {};
 
-  const project = projectsDataJson.find((project) => project.slug === slug);
+  const title = "Ali Al Kindi Projects | " + project.title;
 
   return {
-    title: "Ali Al Kindi Projects | " + project.fullTitle,
+    title,
     description: project.summary,
     openGraph: {
-      title: "Ali Al Kindi Projects | " + project.fullTitle,
+      title,
       description: project.summary,
       url: `https://alialkindi.dev/projects/${slug}`,
       article: {
-        publishedTime: project.dateCreated,
-        modifiedTime: project.dateModified,
         authors: ["Ali Al Kindi"],
-        tags: project.technologiesUsed,
+        tags: project.technologies,
       },
       images: [
         {
@@ -43,7 +44,7 @@ export async function generateMetadata({ params }) {
     },
     twitter: {
       card: "summary_large_image",
-      title: "Ali Al Kindi Projects | " + project.fullTitle,
+      title,
       description: project.summary,
       creator: "@alkindi17",
       image: "https://alialkindi.dev/data/metadata/og-image.jpg",
@@ -51,71 +52,62 @@ export async function generateMetadata({ params }) {
   };
 }
 
+// GitHub and website icons, for the links the project has
+function ProjectLinks({ project, className, githubClassName, webClassName }) {
+  return (
+    <div className={`mb-5 flex items-center gap-1 ${className}`}>
+      {project.githubUrl && (
+        <Link href={project.githubUrl} target="_blank">
+          <GitHubIcon className={githubClassName} fill="currentcolor" />
+        </Link>
+      )}
+
+      {project.websiteUrl && (
+        <Link href={project.websiteUrl} target="_blank">
+          <WebIcon className={webClassName} fill="currentcolor" />
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export default async function Page({ params }) {
   const { slug } = await params;
-
-  const project = projectsDataJson.find((project) => project.slug === slug);
-
-  const Markdown = await import(`@/public/data/projects/mdx/${slug}.mdx`)
-    .then((res) => res.default)
-    .catch(() => () => {});
+  const project = await getProject(slug);
+  if (!project) notFound();
 
   return (
     <article>
       <div className="flex justify-between">
-        <h1 className="mb-2 font-enriqueta text-5xl font-bold max-sm:text-4xl">
-          {project.fullTitle}
+        <h1 className="font-enriqueta mb-2 text-5xl font-bold max-sm:text-4xl">
+          {project.title}
         </h1>
 
-        <div className="mb-5 flex items-center gap-1 max-lg:hidden">
-          {/* Render the GitHub and Website icons if the project has a GitHub URL or a website address */}
-          {project.githubUrl ? (
-            <Link href={project.githubUrl} target="_blank">
-              <GitHubIcon className="h-9 w-9" fill="currentcolor" />
-            </Link>
-          ) : (
-            ""
-          )}
-
-          {project.websiteAddress ? (
-            <Link href={project.websiteAddress} target="_blank">
-              <WebIcon className="h-7 w-7" fill="currentcolor" />
-            </Link>
-          ) : (
-            ""
-          )}
-        </div>
+        <ProjectLinks
+          project={project}
+          className="max-lg:hidden"
+          githubClassName="h-9 w-9"
+          webClassName="h-7 w-7"
+        />
       </div>
 
       <div className="flex items-end justify-between">
         <div className="mb-6 flex gap-2 font-bold opacity-75">
           <p>{project.type}</p>
           <p className="font-bold">•</p>
-          <p>{project.yearCreated}</p>
+          <p>{project.year}</p>
         </div>
 
-        <div className="mb-5 flex items-center gap-1 lg:hidden">
-          {/* Render the GitHub and Website icons if the project has a GitHub URL or a website address */}
-          {project.githubUrl ? (
-            <Link href={project.githubUrl} target="_blank">
-              <GitHubIcon className="h-7 w-7" fill="currentcolor" />
-            </Link>
-          ) : (
-            ""
-          )}
-
-          {project.websiteAddress ? (
-            <Link href={project.websiteAddress} target="_blank">
-              <WebIcon className="h-6 w-6" fill="currentcolor" />
-            </Link>
-          ) : (
-            ""
-          )}
-        </div>
+        <ProjectLinks
+          project={project}
+          className="lg:hidden"
+          githubClassName="h-7 w-7"
+          webClassName="h-6 w-6"
+        />
       </div>
 
       <div className="mb-10 flex flex-wrap gap-3 max-sm:gap-2 max-sm:text-sm">
-        {project.technologiesUsed.map((technology) => (
+        {project.technologies.map((technology) => (
           <p
             className="card rounded-xl px-4 py-2 max-sm:rounded-md max-sm:px-2 max-sm:py-1 max-sm:text-xs"
             key={technology}
@@ -126,7 +118,7 @@ export default async function Page({ params }) {
       </div>
 
       <div className="prose dark:prose-invert max-sm:prose-sm prose-p:text-justify max-sm:prose-p:text-left">
-        <Markdown />
+        <NotionBlocks nodes={project.body} />
       </div>
     </article>
   );

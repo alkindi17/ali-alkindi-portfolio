@@ -1,6 +1,6 @@
 import ProjectsSwiper from "../projects-section/projects-swiper";
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ projects }) {
   return (
     <div
       id="projects"
@@ -10,7 +10,7 @@ export default function ProjectsSection() {
         My Projects
       </h1>
 
-      <ProjectsSwiper />
+      <ProjectsSwiper projects={projects} />
     </div>
   );
 }

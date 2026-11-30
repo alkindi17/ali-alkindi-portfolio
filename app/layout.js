@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import Provider from "@/functions/provider";
 import ChatBubble from "@/components/chat-with-me-popup/ChatBubble";
+import { getSite } from "@/lib/notion/content";
 
 const dmSans = Montserrat({
   weight: ["400", "500", "700"],
@@ -16,10 +17,8 @@ const enriqueta = Enriqueta({
   variable: "--font-enriqueta",
 });
 
-export const metadata = {
+const siteMetadata = {
   title: "Ali Al Kindi",
-  description:
-    "Ali Al Kindi, Full-Stack Software Engineer. Projects, experience and skills.",
   openGraph: {
     title: "Ali Al Kindi Portfolio",
     description:
@@ -59,6 +58,11 @@ export const metadata = {
     images: ["https://alialkindi.dev/data/metadata/og-image.jpg"],
   },
 };
+
+export async function generateMetadata() {
+  const { description } = await getSite();
+  return { ...siteMetadata, description };
+}
 
 export default function RootLayout({ children }) {
   return (

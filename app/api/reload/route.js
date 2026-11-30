@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 
 import { NOTION_TAG } from "@/lib/notion/config";
-import { loadAll } from "@/lib/notion/content";
+import { loadAll, loadHiddenTitles } from "@/lib/notion/content";
 import { findProblems } from "@/lib/notion/validate";
 
 function digest(value) {
@@ -45,9 +45,12 @@ export async function GET(request) {
   }
 
   // Check Notion first, so a failed read or a half-finished edit leaves the site as it was
-  let content;
+  let content, hiddenTitles;
   try {
-    content = await loadAll();
+    [content, hiddenTitles] = await Promise.all([
+      loadAll(),
+      loadHiddenTitles(),
+    ]);
   } catch (error) {
     console.error("Reload failed to read Notion:", error);
     return page(502, "Not reloaded", [
@@ -67,7 +70,16 @@ export async function GET(request) {
   revalidateTag(NOTION_TAG, { expire: 0 });
 
   const { experience, skills, projects } = content;
-  return page(200, "Reloaded", [
-    `${projects.length} projects, ${skills.length} skills and ${experience.length} experience entries are now live.`,
-  ]);
+  const hiddenNote =
+    hiddenTitles.length > 0 &&
+    `Not shown because Published is unticked: ${hiddenTitles.join(", ")}.`;
+
+  return page(
+    200,
+    "Reloaded",
+    [
+      `${projects.length} projects, ${skills.length} skills and ${experience.length} experience entries are now live.`,
+      hiddenNote,
+    ].filter(Boolean),
+  );
 }

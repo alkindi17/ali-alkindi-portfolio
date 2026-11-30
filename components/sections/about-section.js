@@ -74,14 +74,16 @@ export default function AboutSection({ about, resumeUrl }) {
         </div>
 
         <div className="flex flex-col items-center gap-1 sm:flex-row sm:gap-2">
-          <Link id="about-resume-button" href={resumeUrl} target="_blank">
-            <PrimaryButton>
-              <div className="flex flex-row items-center gap-3">
-                <DocumentIcon fill="currentColor" className="h-6 w-6" />
-                View Resume
-              </div>
-            </PrimaryButton>
-          </Link>
+          {resumeUrl && (
+            <Link id="about-resume-button" href={resumeUrl} target="_blank">
+              <PrimaryButton>
+                <div className="flex flex-row items-center gap-3">
+                  <DocumentIcon fill="currentColor" className="h-6 w-6" />
+                  View Resume
+                </div>
+              </PrimaryButton>
+            </Link>
+          )}
 
           <Link
             id="about-resume-button"

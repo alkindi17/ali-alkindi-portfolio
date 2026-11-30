@@ -38,7 +38,7 @@ export async function GET(request, { params }) {
     "content-type": contentType,
     "accept-ranges": "bytes",
     // The path includes the file's version, so a changed file gets a new address
-    "cache-control": "public, max-age=31536000, immutable",
+    "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
     "x-content-type-options": "nosniff",
   });
   for (const name of PASSED_HEADERS) {

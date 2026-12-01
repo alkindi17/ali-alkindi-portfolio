@@ -11,6 +11,11 @@ const PASSED_HEADERS = [
 // Stops an SVG opened on its own from running scripts on this domain
 const SVG_POLICY = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
+// The path includes the file's version, so a changed file gets a new address
+const CACHED = "public, max-age=31536000, s-maxage=31536000, immutable";
+// Vercel's CDN answers range requests to a cached file with the whole file, which Safari won't play
+const BROWSER_ONLY = "public, max-age=31536000, immutable";
+
 function notFound() {
   return new Response("Not found", { status: 404 });
 }
@@ -37,8 +42,7 @@ export async function GET(request, { params }) {
   const headers = new Headers({
     "content-type": contentType,
     "accept-ranges": "bytes",
-    // The path includes the file's version, so a changed file gets a new address
-    "cache-control": "public, max-age=31536000, s-maxage=31536000, immutable",
+    "cache-control": contentType.startsWith("video/") ? BROWSER_ONLY : CACHED,
     "x-content-type-options": "nosniff",
   });
   for (const name of PASSED_HEADERS) {

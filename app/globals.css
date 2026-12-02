@@ -34,6 +34,12 @@
   @apply dark:border-dark-accent-100 dark:bg-dark-accent-100 md:dark:hover:border-dark-accent-200 md:dark:hover:bg-dark-accent-200 rounded-xl border border-(--foreground) bg-(--foreground) px-7 py-2 text-sm font-semibold text-(--background) transition duration-300 ease-in-out max-md:text-xs md:hover:bg-(--background) md:hover:text-(--foreground) dark:text-(--foreground);
 }
 
+/* Draws the image in --icon in the text colour; the image is set once and used by both forms */
+@utility mask-icon {
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
 @utility card {
   @apply dark:bg-dark-accent dark:border-dark-accent rounded-lg border border-gray-300;
 }

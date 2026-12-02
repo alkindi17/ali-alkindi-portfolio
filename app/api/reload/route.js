@@ -54,7 +54,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("Reload failed to read Notion:", error);
     return page(502, "Not reloaded", [
-      "Couldn't read Notion, so the site still shows the last good version.",
+      "Couldn't read everything from Notion, so the site still shows the last good version.",
       String(error.message ?? error),
     ]);
   }

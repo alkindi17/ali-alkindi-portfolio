@@ -1,14 +1,14 @@
+"use client";
+
 import { register } from "swiper/element/bundle";
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import GitHubIcon from "public/data/icons/github.svg";
 import WebIcon from "public/data/icons/web.svg";
 
-import projectsDataJson from "public/data/projects/projects.json";
-
 register();
 
-export default function ProjectsSwiper() {
+export default function ProjectsSwiper({ projects }) {
   const swiperEl = useRef(null);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export default function ProjectsSwiper() {
           <SwiperControls />
         </div>
 
-        <Slides />
+        <Slides projects={projects} />
       </swiper-container>
     </>
   );
@@ -149,8 +149,8 @@ function SwiperControls({}) {
   );
 }
 
-function Slides({}) {
-  const slides = projectsDataJson.map((project) => {
+function Slides({ projects }) {
+  const slides = projects.map((project) => {
     return (
       <swiper-slide
         class="card mb-6 box-border h-[270px] rounded-2xl px-4 py-5 max-sm:w-[230px]"
@@ -160,9 +160,9 @@ function Slides({}) {
         <div className="flex gap-2 text-xs font-bold opacity-70">
           <p>{project.type}</p>
           <p className="font-bold">•</p>
-          <p>{project.yearCreated}</p>
+          <p>{project.year}</p>
         </div>
-        <p className="mt-5 line-clamp-5 text-sm font-thin leading-5 opacity-70">
+        <p className="mt-5 line-clamp-5 text-sm leading-5 font-thin opacity-70">
           {project.summary}
         </p>
         <div className="absolute bottom-5 left-0 mt-0 flex w-full items-center justify-between px-4">
@@ -184,8 +184,8 @@ function Slides({}) {
               ""
             )}
 
-            {project.websiteAddress ? (
-              <Link href={project.websiteAddress} target="_blank">
+            {project.websiteUrl ? (
+              <Link href={project.websiteUrl} target="_blank">
                 <WebIcon className="h-5 w-5" fill="currentcolor" />
               </Link>
             ) : (

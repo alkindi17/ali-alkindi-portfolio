@@ -1,3 +1,5 @@
+"use client";
+
 import { useLayoutEffect } from "react";
 import gsap, { Power3 } from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
@@ -5,7 +7,7 @@ import SplitType from "split-type";
 import Peep1 from "@/public/peep-1.svg";
 import getCurrentTheme from "@/functions/theme";
 
-export default function HomeSection() {
+export default function HomeSection({ tagline }) {
   gsap.registerPlugin(ScrollTrigger);
 
   // GSAP Animations
@@ -78,7 +80,7 @@ export default function HomeSection() {
           Ali <span>Al Kindi</span>
         </h1>
         <h6 id="home-text-line-3" className="text-2xl font-bold max-md:text-lg">
-          A Full-Stack Software Engineer
+          {tagline}
         </h6>
       </div>
     </div>

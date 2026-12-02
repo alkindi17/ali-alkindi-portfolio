@@ -1,3 +1,5 @@
+"use client";
+
 import { sendContactMessage } from "@/app/actions/send-contact-message";
 import { FILL_TIME_FIELD, HONEYPOT_FIELD } from "@/functions/contact-form";
 

@@ -1,7 +1,8 @@
-const withMDX = require("@next/mdx")();
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Lets pages cache Notion reads with "use cache" until the reload link clears them
+  cacheComponents: true,
+  partialPrefetching: true,
   // Import SVG files as React components
   turbopack: {
     rules: {
@@ -12,6 +13,8 @@ const nextConfig = {
     },
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    localPatterns: [{ pathname: "/media/**" }],
     remotePatterns: [
       {
         protocol: "https",
@@ -20,7 +23,6 @@ const nextConfig = {
       },
     ],
   },
-  pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
 };
 
-module.exports = withMDX(nextConfig);
+module.exports = nextConfig;
